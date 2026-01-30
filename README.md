@@ -95,7 +95,7 @@ That's it! If this quick start worked successfully, you can begin using this too
 # 2. Calibration with your own data
 
 To use this package with your own data, ensure that your bag file has the following topics:
-- **Lidar**: 3D pointcloud of point type XYZIR, published as [sensor_msgs::PointCloud2](http://docs.ros.org/en/api/sensor_msgs/html/msg/PointCloud2.html). This package relies on the ring value and so if you don't have that, you need to modify your lidar driver to use this package.
+- **Lidar**: 3D pointcloud of point type XYZIR, published as [sensor_msgs::PointCloud2](http://docs.ros.org/en/api/sensor_msgs/html/msg/PointCloud2.html). If your pointcloud does not include valid ring data, enable `lidar/use_elevation_rings` and configure `lidar/fov_up_deg`, `lidar/fov_down_deg`, and `lidar/ring_count` in the params file.
 - **Monocular camera:** an image published as [sensor_msgs::Image](http://docs.ros.org/en/api/sensor_msgs/html/msg/Image.html) and the corresponding meta-information topic ([sensor_msgs::CameraInfo](http://docs.ros.org/en/api/sensor_msgs/html/msg/CameraInfo.html)).
 
 All data and output files will be saved in the `cam_lidar_calibration/data/YYYY-MM-DD_HH-MM-SS/` folder.

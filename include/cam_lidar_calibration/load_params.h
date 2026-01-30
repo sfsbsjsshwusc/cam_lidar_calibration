@@ -28,6 +28,9 @@ struct initial_parameters_t
 {
   bool fisheye_model;
   int lidar_ring_count = 0;
+  bool lidar_use_elevation_rings = false;
+  double lidar_fov_up_deg = 0.0;
+  double lidar_fov_down_deg = 0.0;
   cv::Size chessboard_pattern_size;
   int square_length;                 // in millimetres
   cv::Size board_dimensions;         // in millimetres
