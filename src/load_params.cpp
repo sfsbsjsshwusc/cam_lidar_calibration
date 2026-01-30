@@ -25,6 +25,10 @@ void loadParams(const ros::NodeHandle& n, initial_parameters_t& i_params_)
   n.getParam("camera_topic", i_params_.camera_topic);
   n.getParam("camera_info", i_params_.camera_info);
   n.getParam("lidar_topic", i_params_.lidar_topic);
+  n.param("lidar/use_elevation_rings", i_params_.lidar_use_elevation_rings, false);
+  n.param("lidar/fov_up_deg", i_params_.lidar_fov_up_deg, 0.0);
+  n.param("lidar/fov_down_deg", i_params_.lidar_fov_down_deg, 0.0);
+  n.param("lidar/ring_count", i_params_.lidar_ring_count, i_params_.lidar_ring_count);
   n.getParam("chessboard/pattern_size/width", cb_w);
   n.getParam("chessboard/pattern_size/height", cb_h);
   i_params_.chessboard_pattern_size = cv::Size(cb_w, cb_h);

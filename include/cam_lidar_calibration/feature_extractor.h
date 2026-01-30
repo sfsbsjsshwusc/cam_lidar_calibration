@@ -86,6 +86,8 @@ private:
   void distoffset_passthrough(const pcl::PointCloud<pcl::PointXYZIR>::ConstPtr& input_pc,
                               pcl::PointCloud<pcl::PointXYZIR>::Ptr& output_pc);
 
+  int ringIndexForPoint(const pcl::PointXYZIR& point) const;
+
   std::string getDateTime();
 
   int find_octant(float x, float y, float z);
@@ -125,6 +127,7 @@ private:
   std::string curdatetime_;
   std::string newdata_folder_;
   bool valid_camera_info_;
+  bool use_elevation_rings_ = false;
   ros::NodeHandle private_nh_;
   ros::NodeHandle public_nh_;
 

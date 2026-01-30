@@ -3,6 +3,12 @@ camera_topic: "/image"
 camera_info: "/sekonix_camera/port_a_cam_1/camera_info"
 lidar_topic: "/ouster/points"
 
+lidar:
+  ring_count: 32
+  use_elevation_rings: true
+  fov_up_deg: 25.0
+  fov_down_deg: -7.0
+
 # Dynamic rqt_reconfigure default bounds
 feature_extraction:
   x_min: 3.0

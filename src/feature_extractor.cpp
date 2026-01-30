@@ -926,12 +926,71 @@ void FeatureExtractor::distoffset_passthrough(const PointCloud::ConstPtr& input_
   }
 }
 
+int FeatureExtractor::ringIndexForPoint(const pcl::PointXYZIR& point) const
+{
+  if (!use_elevation_rings_)
+  {
+    return static_cast<int>(point.ring);
+  }
+
+  if (i_params_.lidar_ring_count <= 1)
+  {
+    return 0;
+  }
+
+  const double fov_up = i_params_.lidar_fov_up_deg * M_PI / 180.0;
+  const double fov_down = i_params_.lidar_fov_down_deg * M_PI / 180.0;
+  const double elevation = std::atan2(point.z, std::hypot(point.x, point.y));
+  const double ratio = (elevation - fov_down) / (fov_up - fov_down);
+  const double ring_index = ratio * static_cast<double>(i_params_.lidar_ring_count - 1);
+  int ring = static_cast<int>(std::lround(ring_index));
+  ring = std::max(0, std::min(ring, i_params_.lidar_ring_count - 1));
+  return ring;
+}
+
 // Extract features of interest
 void FeatureExtractor::extractRegionOfInterest(const sensor_msgs::Image::ConstPtr& image,
                                                const PointCloud::ConstPtr& pointcloud)
 {
+  if (pointcloud->points.empty())
+  {
+    ROS_WARN("Skipping empty pointcloud frame.");
+    return;
+  }
+
+  const uint8_t first_ring = pointcloud->points.front().ring;
+  bool all_same = true;
+  bool all_zero = true;
+  for (const auto& p : pointcloud->points)
+  {
+    if (p.ring != first_ring)
+    {
+      all_same = false;
+    }
+    if (p.ring != 0)
+    {
+      all_zero = false;
+    }
+    if (!all_same && !all_zero)
+    {
+      break;
+    }
+  }
+
+  const bool ring_missing = all_same || all_zero;
+  use_elevation_rings_ = i_params_.lidar_use_elevation_rings || ring_missing;
+
+  if (use_elevation_rings_)
+  {
+    if (i_params_.lidar_ring_count <= 0 || i_params_.lidar_fov_up_deg <= i_params_.lidar_fov_down_deg)
+    {
+      ROS_ERROR("Elevation ring mode enabled, but lidar ring_count/fov_up_deg/fov_down_deg are not configured.");
+      return;
+    }
+  }
+
   // Check if we have deduced the lidar ring count
-  if (i_params_.lidar_ring_count == 0)
+  if (!use_elevation_rings_ && i_params_.lidar_ring_count == 0)
   {
     // pcl::getMinMax3D only works on x,y,z
     for (const auto& p : pointcloud->points)
@@ -941,8 +1000,8 @@ void FeatureExtractor::extractRegionOfInterest(const sensor_msgs::Image::ConstPt
         i_params_.lidar_ring_count = p.ring + 1;
       }
     }
-    lidar_frame_ = pointcloud->header.frame_id;
   }
+  lidar_frame_ = pointcloud->header.frame_id;
 
   PointCloud::Ptr distoffset_cloud(new PointCloud);
   distoffset_passthrough(pointcloud, distoffset_cloud);
@@ -1297,7 +1356,7 @@ void FeatureExtractor::extractRegionOfInterest(const sensor_msgs::Image::ConstPt
 
       for (const auto& point : cloud_projected->points)
       {
-        ring_pointclouds[point.ring].push_back(point);
+        ring_pointclouds[ringIndexForPoint(point)].push_back(point);
       }
 
       // Second: Arrange points in every ring in descending order of y
